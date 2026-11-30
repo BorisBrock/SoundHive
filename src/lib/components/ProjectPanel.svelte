@@ -44,7 +44,7 @@
   };
 
   function slotMenu(e: MouseEvent, s: Slot) {
-    projects.selectSlot(s.id, false);
+    projects.selectSlot(s.id);
     contextMenu.open(e, [
       { label: "Play", icon: "play", hint: "G", action: () => player.playSlot(s) },
       {
@@ -57,14 +57,14 @@
         ? [{ label: "Restore the original", icon: "undo" as const, action: () => projects.restore() }]
         : []),
       null,
-      { label: "Find sounds for it", icon: "search", action: () => findFor(s) },
+      {
+        label: "Find sounds for it",
+        icon: "search",
+        hint: "N",
+        action: () => projects.selectSlot(s.id, true),
+      },
       { label: "Show in folder", icon: "folder-open", action: () => projects.reveal(s) },
     ]);
-  }
-
-  function findFor(s: Slot) {
-    projects.slotId = null;
-    projects.selectSlot(s.id);
   }
 
   function useTried(path: string) {
@@ -127,6 +127,13 @@
             <Icon name={status.icon} size={13} />
             {status.label}
           </span>
+          <button
+            class="icon-btn -my-0.5 p-1!"
+            title="Find sounds for it: search the library for its name (N)"
+            onclick={() => projects.findFor()}
+          >
+            <Icon name="search" size={14} />
+          </button>
         </div>
 
         <div class="rounded-lg border border-line bg-bg/60 p-2">
@@ -319,7 +326,9 @@
     </div>
 
     <div class="border-t border-line px-3 py-2 text-[11px] leading-relaxed text-muted">
-      <kbd>R</kbd> use the selected sound · <kbd>A</kbd> done, next · <kbd>G</kbd> play the project's sound ·
+      <kbd>R</kbd> use the selected sound · <kbd>A</kbd> done, next · <kbd>N</kbd> find sounds for it ·
+      <kbd>G</kbd>
+      play the project's sound ·
       <kbd>Alt+↑↓</kbd> other project sound
     </div>
   {/if}

@@ -352,6 +352,33 @@ export function dirTree(sounds: Iterable<Sound>, folderId: number): DirNode[] {
   return root.children;
 }
 
+// ---- excluded folders -------------------------------------------------------------------------
+
+/** Key of a folder in the excluded set: library folder id and the path inside it ("" = all of it). */
+export const folderKey = (folderId: number, dir: string) => `${folderId}:${dir}`;
+
+/**
+ * Whether a sound lies in an excluded folder. Exclusions at or above `scope` (the folder picked in
+ * the sidebar) are ignored, so that clicking an excluded folder still shows what is in it.
+ */
+export function isExcluded(
+  s: Sound,
+  excluded: ReadonlySet<string>,
+  scope: { id: number; dir: string } | null = null,
+): boolean {
+  if (!excluded.size) return false;
+  const ignore = (dir: string) =>
+    scope?.id === s.folderId && (dir === "" || scope.dir === dir || scope.dir.startsWith(dir + "/"));
+  if (excluded.has(folderKey(s.folderId, "")) && !ignore("")) return true;
+  if (!s.dir) return false;
+  let path = "";
+  for (const part of s.dir.split("/")) {
+    path = path ? `${path}/${part}` : part;
+    if (excluded.has(folderKey(s.folderId, path)) && !ignore(path)) return true;
+  }
+  return false;
+}
+
 // ---- formatting -------------------------------------------------------------------------------
 
 export function formatDuration(seconds: number): string {

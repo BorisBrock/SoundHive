@@ -154,7 +154,7 @@
 
     <span class="ml-auto text-xs text-muted tabular-nums">
       {library.visible.length.toLocaleString()}
-      {#if library.visible.length !== library.sounds.length}of {library.sounds.length.toLocaleString()}{/if}
+      {#if library.visible.length !== library.included.length}of {library.included.length.toLocaleString()}{/if}
       sounds
     </span>
     {#if anyFilter}

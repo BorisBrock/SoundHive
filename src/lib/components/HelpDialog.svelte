@@ -21,6 +21,7 @@
     ["R", "Target project: put the selected sound into the project"],
     ["A", "Target project: done, go to the next project sound"],
     ["G", "Target project: play the project's sound"],
+    ["N", "Target project: search the library for the project sound's name"],
     ["Alt+↑ / ↓", "Target project: previous / next project sound"],
     [`${MOD}A`, "Select all sounds in the list"],
     [`${MOD}K or /`, "Search"],

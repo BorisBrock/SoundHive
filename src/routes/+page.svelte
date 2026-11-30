@@ -158,6 +158,8 @@
       run(() => projects.replace());
     } else if (key === "a" && projects.slot) {
       run(() => projects.toggleApproved());
+    } else if (key === "n" && projects.slot) {
+      run(() => projects.findFor());
     } else if (key === "g" && projects.slot) {
       run(() => player.toggleSlot(projects.slot));
     } else if (key === "t") {

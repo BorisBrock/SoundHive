@@ -151,20 +151,26 @@ class Projects {
     }
   }
 
-  /** Makes a slot the one to replace; searches the library for its name unless `search` is off. */
-  selectSlot(id: number, search = true) {
+  /**
+   * Makes a slot the one to replace. The library view stays as it is, so a sound found before
+   * picking the slot can still go into it; `search` also searches the library for the slot's name.
+   */
+  selectSlot(id: number, search = false) {
     if (this.activeId === null) return;
-    const changed = id !== this.slotId;
     this.slotId = id;
     localStorage.setItem(slotKey(this.activeId), String(id));
+    if (search) this.findFor();
+  }
+
+  /** Searches the library for sounds that could go into the active slot, by its name. */
+  findFor() {
     const s = this.slot;
-    if (s && search && changed) {
-      library.resetView();
-      library.search = searchFromName(s.name);
-      // Slots of a format SoundHive cannot write need a sound of their own format.
-      const ext = normExt(s.ext);
-      if (!this.writable.includes(ext)) library.filters.exts = [ext];
-    }
+    if (!s) return;
+    library.resetView();
+    library.search = searchFromName(s.name);
+    // Slots of a format SoundHive cannot write need a sound of their own format.
+    const ext = normExt(s.ext);
+    if (!this.writable.includes(ext)) library.filters.exts = [ext];
   }
 
   /** The next slot after the active one that is not done yet, wrapping around. */
@@ -235,7 +241,7 @@ class Projects {
     const next = this.nextOpen();
     const left = this.slots.length - this.doneCount;
     if (next) {
-      this.selectSlot(next.id);
+      this.selectSlot(next.id, true);
       toasts.show(`${s.name} is done. ${left} to go. Next: ${next.name}`);
     } else {
       toasts.show("All sounds are done! 🎉");

@@ -11,6 +11,8 @@ import {
   bySimilarity,
   compareBy,
   emptyFilters,
+  folderKey,
+  isExcluded,
   matches,
   normExt,
   parseQuery,
@@ -72,6 +74,17 @@ export async function attempt<T>(action: () => Promise<T>, success?: string): Pr
   }
 }
 
+const EXCLUDED_KEY = "excludedFolders";
+
+function loadExcluded(): Set<string> {
+  try {
+    const list = JSON.parse(localStorage.getItem(EXCLUDED_KEY) ?? "[]");
+    return new Set(Array.isArray(list) ? list.filter((k) => typeof k === "string") : []);
+  } catch {
+    return new Set();
+  }
+}
+
 // ---- library ----------------------------------------------------------------------------------
 
 /** Global app state: the library, what is shown of it, and the selection. */
@@ -97,6 +110,8 @@ class Library {
   filters = $state<Filters>(emptyFilters());
   sort = $state<SortKey>("relevance");
   sortDesc = $state(false);
+  /** Folders left out of every view and search (see `folderKey`); a per-machine preference. */
+  excluded = $state.raw<Set<string>>(loadExcluded());
   /** "Find similar": the list is ordered by similarity to this sound. */
   similarTo = $state<number | null>(null);
 
@@ -114,11 +129,16 @@ class Library {
 
   query = $derived(parseQuery(this.search));
 
+  /** Sounds outside the excluded folders. */
+  included = $derived(
+    this.excluded.size ? this.sounds.filter((s) => !isExcluded(s, this.excluded)) : this.sounds,
+  );
+
   /** Sounds after sidebar filters and search, sorted. */
   visible = $derived.by(() => {
     const f = this.filters;
     const q = this.query;
-    let list = this.sounds.filter((s) => matches(s, f, q));
+    let list = this.sounds.filter((s) => !isExcluded(s, this.excluded, f.folder) && matches(s, f, q));
     const target = this.similarTo !== null ? this.byId.get(this.similarTo) : undefined;
     if (target) {
       list.sort(bySimilarity(target));
@@ -191,6 +211,9 @@ class Library {
     if (this.filters.folder && !folders.some((f) => f.id === this.filters.folder?.id)) {
       this.filters.folder = null;
     }
+    const folderIds = new Set(folders.map((f) => String(f.id)));
+    const kept = [...this.excluded].filter((k) => folderIds.has(k.slice(0, k.indexOf(":"))));
+    if (kept.length !== this.excluded.size) this.setExcluded(new Set(kept));
   }
 
   async updateSettings(patch: Partial<Settings>) {
@@ -321,6 +344,30 @@ class Library {
       this.filters.tags = this.filters.tags.map((t) => (t === from ? to.trim().toLowerCase() : t));
       await this.reload();
     }, `Renamed “${from}”`);
+  }
+
+  // ---- excluded folders ----
+
+  isFolderIncluded(folderId: number, dir: string) {
+    return !this.excluded.has(folderKey(folderId, dir));
+  }
+
+  /** Includes or excludes a folder (with everything below it) from all views and searches. */
+  setFolderIncluded(folderId: number, dir: string, included: boolean) {
+    const next = new Set(this.excluded);
+    const key = folderKey(folderId, dir);
+    if (included) next.delete(key);
+    else next.add(key);
+    this.setExcluded(next);
+  }
+
+  includeAllFolders() {
+    this.setExcluded(new Set());
+  }
+
+  private setExcluded(excluded: Set<string>) {
+    this.excluded = excluded;
+    localStorage.setItem(EXCLUDED_KEY, JSON.stringify([...excluded]));
   }
 
   toggleTagFilter(tag: string) {

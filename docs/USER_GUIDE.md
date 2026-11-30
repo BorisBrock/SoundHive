@@ -23,6 +23,10 @@ Besides the search, the sidebar filters by collection (all, favourites, loops, r
 recently added, unreadable), folder (with the folder tree), length, loops/one-shots, mono/stereo,
 file type and tags. The list sorts by name, length, loudness, brightness, date, size or times played.
 
+Uncheck the box next to a folder or subfolder in the sidebar to leave it out of every view and
+search (e.g. a music folder in an SFX library). Its subfolders go with it. Clicking an unchecked
+folder still shows its sounds. The ✓ button next to *Folders* includes everything again.
+
 ## Keyboard shortcuts
 
 | Key | Action |
@@ -44,6 +48,7 @@ file type and tags. The list sorts by name, length, loudness, brightness, date, 
 | `R` | Target project: put the selected sound into the project |
 | `A` | Target project: done, go to the next project sound |
 | `G` | Target project: play the project's sound |
+| `N` | Target project: search the library for the project sound's name |
 | `Alt+↑` / `↓` | Target project: previous / next project sound |
 | `Ctrl+A` | Select all sounds in the list |
 | `Ctrl+K` or `/` | Search |
@@ -69,7 +74,9 @@ real ones, one at a time, and keeps track of how far you are.
 
 1. Click **`+`** next to *Target projects* in the sidebar and pick the project's sound folder.
    Every sound file in it shows up in the project panel.
-2. Click a project sound. SoundHive searches the library for its name (`SFX_DoorOpen_02` →
+2. Click a project sound to work on it. Your library search stays as it is, so a sound you found
+   before can go right in. To look for sounds that fit, press **`N`** (or the search button in
+   the panel): SoundHive searches the library for the project sound's name (`SFX_DoorOpen_02` →
    `door open`). Browse the results with `↑`/`↓`, and press `G` to hear what the project uses
    now.
 3. Press **`R`** to put the selected library sound into the project. It takes the project file's
@@ -78,7 +85,8 @@ real ones, one at a time, and keeps track of how far you are.
 4. Try it out in the project. Not right? Pick another sound and press `R` again. Sounds you
    already tried are marked in the library list, and the panel lists them so you can go back to
    one.
-5. Fits? Press **`A`**. The sound is marked as done and the next open one is selected.
+5. Fits? Press **`A`**. The sound is marked as done, and the next open one is selected and
+   searched for.
 
 Good to know:
 

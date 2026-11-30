@@ -20,7 +20,7 @@
       loops = 0,
       recent = 0,
       unreadable = 0;
-    for (const s of library.sounds) {
+    for (const s of library.included) {
       if (s.favorite) favorites++;
       if (s.loopKind) loops++;
       if (s.lastPlayed) recent++;
@@ -30,7 +30,7 @@
   });
 
   const collections = $derived([
-    { id: "all", label: "All sounds", icon: "library", count: library.sounds.length },
+    { id: "all", label: "All sounds", icon: "library", count: library.included.length },
     { id: "favorites", label: "Favourites", icon: "star", count: counts.favorites },
     { id: "loops", label: "Loops", icon: "repeat", count: counts.loops },
     { id: "recent", label: "Recently played", icon: "clock", count: counts.recent },
@@ -183,6 +183,15 @@
 
     <div class="mt-5 mb-1 flex items-center px-2">
       <h3 class="flex-1 text-[11px] font-semibold tracking-wider text-muted uppercase">Folders</h3>
+      {#if library.excluded.size}
+        <button
+          class="icon-btn p-1!"
+          title="Include all folders again ({library.excluded.size} excluded)"
+          onclick={() => library.includeAllFolders()}
+        >
+          <Icon name="check" size={13} />
+        </button>
+      {/if}
       <button
         class="icon-btn p-1!"
         title="Rescan all folders"
@@ -198,10 +207,12 @@
     {#each library.folders as folder (folder.id)}
       {@const active = library.filters.folder?.id === folder.id && library.filters.folder.dir === ""}
       {@const tree = expanded[folder.id] ? dirTree(library.sounds, folder.id) : []}
+      {@const included = library.isFolderIncluded(folder.id, "")}
       <div
         class="group flex items-center rounded-md pr-1 text-[13px] hover:bg-raised"
         class:bg-raised={active}
         class:text-accent={active}
+        class:opacity-50={!included}
         role="group"
         oncontextmenu={(e) => folderMenu(e, folder)}
       >
@@ -212,6 +223,15 @@
         >
           <Icon name={expanded[folder.id] ? "chevron-down" : "chevron-right"} size={12} />
         </button>
+        <input
+          type="checkbox"
+          class="mr-1.5 shrink-0 accent-(--wz-accent)"
+          title={included
+            ? "Included in all views and searches; uncheck to leave it out"
+            : "Left out of all views and searches; check to include it"}
+          checked={included}
+          onchange={(e) => library.setFolderIncluded(folder.id, "", e.currentTarget.checked)}
+        />
         <button
           class="flex min-w-0 flex-1 items-center gap-2 py-1.5 text-left"
           title={folder.available
@@ -240,7 +260,7 @@
         </button>
       </div>
       {#if expanded[folder.id]}
-        <DirTree nodes={tree} folderId={folder.id} />
+        <DirTree nodes={tree} folderId={folder.id} parentExcluded={!included} />
       {/if}
     {:else}
       <button

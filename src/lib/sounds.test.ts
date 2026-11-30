@@ -5,7 +5,9 @@ import {
   compareBy,
   dirTree,
   emptyFilters,
+  folderKey,
   formatDuration,
+  isExcluded,
   matches,
   parseQuery,
   prepareSound,
@@ -166,5 +168,33 @@ describe("searchFromName", () => {
     expect(searchFromName("explosion3")).toBe("explosion");
     expect(searchFromName("ui click (copy)")).toBe("ui click");
     expect(searchFromName("01")).toBe("");
+  });
+});
+
+describe("isExcluded", () => {
+  const deep = sound({ dir: "Music/Ambient" });
+  const top = sound({ dir: "" });
+  const other = sound({ folderId: 2, dir: "Music" });
+
+  it("leaves out sounds below an excluded folder", () => {
+    const ex = new Set([folderKey(1, "Music")]);
+    expect(isExcluded(deep, ex)).toBe(true);
+    expect(isExcluded(top, ex)).toBe(false);
+    expect(isExcluded(other, ex)).toBe(false);
+    expect(isExcluded(sound({ dir: "Musical" }), ex)).toBe(false);
+  });
+
+  it("leaves out a whole library folder", () => {
+    const ex = new Set([folderKey(1, "")]);
+    expect(isExcluded(deep, ex)).toBe(true);
+    expect(isExcluded(top, ex)).toBe(true);
+    expect(isExcluded(other, ex)).toBe(false);
+  });
+
+  it("ignores exclusions at or above the picked folder", () => {
+    const ex = new Set([folderKey(1, ""), folderKey(1, "Music/Ambient")]);
+    expect(isExcluded(deep, ex, { id: 1, dir: "Music/Ambient" })).toBe(false);
+    expect(isExcluded(deep, ex, { id: 1, dir: "" })).toBe(true);
+    expect(isExcluded(deep, ex, { id: 2, dir: "" })).toBe(true);
   });
 });
